@@ -25,17 +25,10 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         Returns:
             User: Created user.
         """
-        obj_data = self._dump_model(obj_in)
-        if "password" in obj_data:
-            del obj_data["password"]
-
+        obj_data = obj_in.model_dump()
+        obj_data.pop("password", None)
         obj_data["password_hash"] = hashed_password
-
-        db_obj = self.model(**obj_data)
-        db.add(db_obj)
-        db.commit()
-        db.refresh(db_obj)
-        return db_obj
+        return self._create_from_dict(db, obj_data)
 
     def get_active(self, db: Session, user_id) -> Optional[User]:
         """Get a non-deleted user by ID."""

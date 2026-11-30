@@ -13,13 +13,6 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     def __init__(self, model: Type[ModelType]):
         self.model = model
 
-    @staticmethod
-    def _dump_model(obj: BaseModel, *, exclude_unset: bool = False) -> Dict[str, Any]:
-        # Pydantic v2 uses model_dump(); v1 uses dict().
-        if hasattr(obj, "model_dump"):
-            return obj.model_dump(exclude_unset=exclude_unset)  # type: ignore[attr-defined]
-        return obj.dict(exclude_unset=exclude_unset)  # type: ignore[call-arg]
-
     def get(self, db: Session, id: Any) -> Optional[ModelType]:
         """Get a single record by ID."""
         return db.query(self.model).get(id)
@@ -28,14 +21,17 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         """List records with pagination."""
         return db.query(self.model).offset(skip).limit(limit).all()
 
-    def create(self, db: Session, obj_in: CreateSchemaType) -> ModelType:
-        """Create a new record."""
-        obj_data = self._dump_model(obj_in)
+    def _create_from_dict(self, db: Session, obj_data: Dict[str, Any]) -> ModelType:
+        """Build a model from a dict of column values, then persist and return it."""
         db_obj = self.model(**obj_data)
         db.add(db_obj)
         db.commit()
         db.refresh(db_obj)
         return db_obj
+
+    def create(self, db: Session, obj_in: CreateSchemaType) -> ModelType:
+        """Create a new record."""
+        return self._create_from_dict(db, obj_in.model_dump())
 
     def update(
         self,
@@ -44,7 +40,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         obj_in: UpdateSchemaType | Dict[str, Any],
     ) -> ModelType:
         """Update an existing record."""
-        data = obj_in if isinstance(obj_in, dict) else self._dump_model(obj_in, exclude_unset=True)
+        data = obj_in if isinstance(obj_in, dict) else obj_in.model_dump(exclude_unset=True)
         for field, value in data.items():
             setattr(db_obj, field, value)
         db.add(db_obj)
