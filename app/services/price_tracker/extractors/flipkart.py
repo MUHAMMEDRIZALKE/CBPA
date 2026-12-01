@@ -17,7 +17,7 @@ _PRICE_SELECTORS = (
     "div.Nx9bqj",
 )
 _TITLE_SELECTORS = ("h1 span.VU-ZEz", "span.B_NuCI", "h1")
-_SOLD_OUT_RE = re.compile(r"^\s*(sold out|currently unavailable|coming soon)\b", re.IGNORECASE)
+_SOLD_OUT_RE = re.compile(r"^\s*(sold out|currently unavailable|coming soon|notify me)\b", re.IGNORECASE)
 
 
 def _is_bot_check(html: str, soup: BeautifulSoup) -> bool:

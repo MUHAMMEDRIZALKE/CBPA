@@ -43,7 +43,18 @@ def user(db):
     db.add(TelegramUser(telegram_id=f"tg_{unique_id}", user_id=user.id))
     db.commit()
     db.refresh(user)
-    return user
+    yield user
+
+    # Remove everything this test created so the running bot's scheduler never
+    # tries to check (and notify about) these fake products.
+    db.rollback()
+    product_ids = [p.id for p in db.query(TrackedProduct.id).filter(TrackedProduct.user_id == user.id)]
+    if product_ids:
+        db.query(PriceHistory).filter(PriceHistory.product_id.in_(product_ids)).delete(synchronize_session=False)
+        db.query(TrackedProduct).filter(TrackedProduct.id.in_(product_ids)).delete(synchronize_session=False)
+    db.query(TelegramUser).filter(TelegramUser.user_id == user.id).delete(synchronize_session=False)
+    db.query(User).filter(User.id == user.id).delete(synchronize_session=False)
+    db.commit()
 
 
 @pytest.fixture
