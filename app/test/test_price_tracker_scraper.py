@@ -225,6 +225,32 @@ def test_flipkart_extract_out_of_stock():
     assert flipkart.extract(html, FLIPKART_URL).in_stock is False
 
 
+@pytest.mark.parametrize("button", ["Notify Me", "Sold Out", "Coming Soon"])
+def test_flipkart_fallback_detects_out_of_stock(button):
+    # No JSON-LD: stock status comes from the page text.
+    html = f"""
+    <html><body>
+      <h1><span class="VU-ZEz">Google Fitbit Air</span></h1>
+      <div class="Nx9bqj CxhGGd">₹13,999</div>
+      <button>{button}</button>
+    </body></html>
+    """
+    result = flipkart.extract(html, FLIPKART_URL)
+    assert result.in_stock is False
+    assert result.price == Decimal("13999.00")
+
+
+def test_flipkart_fallback_in_stock():
+    html = """
+    <html><body>
+      <h1><span class="VU-ZEz">Google Fitbit Air</span></h1>
+      <div class="Nx9bqj CxhGGd">₹13,999</div>
+      <button>Buy Now</button>
+    </body></html>
+    """
+    assert flipkart.extract(html, FLIPKART_URL).in_stock is True
+
+
 def test_flipkart_extract_bot_check():
     with pytest.raises(BlockedError):
         flipkart.extract("<html><title>Captcha</title></html>", FLIPKART_URL)
