@@ -32,6 +32,7 @@ CBPA is planned to grow beyond a Telegram-only, finance-focused bot into a gener
 - **AI/LLM**: Any LLM with OpenAPI-compatible API support (e.g., OpenAI, Google GenAI, Anthropic Claude, etc.)
 - **Package Manager**: [uv](https://github.com/astral-sh/uv)
 - **Containerization**: Docker, Docker Compose
+- **Scraping & Scheduling**: httpx, BeautifulSoup (lxml), python-telegram-bot JobQueue (APScheduler)
 
 ## 📋 Prerequisites
 
@@ -130,7 +131,18 @@ Before you begin, ensure you have the following requirements:
     How do large language models work?
     What's the difference between AI and machine learning?
     ```
-6.  **View Help**:
+6.  **Track a product's price** by pasting an Amazon or Flipkart link:
+    ```text
+    https://www.amazon.in/dp/B0FC2W8WJM
+    /track https://www.flipkart.com/some-product/p/itm123?pid=ABC
+    ```
+    The bot replies with the current price and checks it every `PRICE_CHECK_INTERVAL_MINUTES` (default 6 hours), messaging you whenever the price or stock status changes. Manage tracked products with:
+    ```text
+    /tracked          # list tracked products and their ids
+    /untrack 1a2b3c4d # stop tracking a product
+    ```
+    Products that fail `PRICE_MAX_FAILURES` checks in a row (e.g. the store keeps showing a bot check) are paused, and you're notified; paste the link again to resume.
+7.  **View Help**:
     ```text
     /help
     ```
