@@ -64,7 +64,7 @@ class OpenAIModel(BaseModel):
                     "function": function_name,
                     "arguments": function_args
                 }
-                return FunctionRouter.call_function(parsed_call, user_id)
+                return await FunctionRouter.call_function(parsed_call, user_id)
 
             # If no tool call, return the content
             return response_message.content

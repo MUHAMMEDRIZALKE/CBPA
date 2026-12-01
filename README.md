@@ -9,6 +9,7 @@ CBPA (Chat Based Privet Assistant) is an intelligent, chat-first personal assist
 - **Natural Language Expense Logging**: Simply type "Spent $15 on lunch" and the assistant automatically categorizes and logs the transaction.
 - **General Q&A**: Ask normal questions and get intelligent answers powered by LLMs - CBPA can help with general knowledge, explanations, and conversations beyond just expense tracking.
 - **Multi-Currency Support**: Handle expenses in various currencies with ease. Set your default currency and log transactions in any other currency.
+- **Price Tracking**: Paste an Amazon or Flipkart product link (or use `/track <link>`) and the bot checks it periodically, messaging you whenever the price or stock status changes. Manage with `/tracked` and `/untrack <id>`.
 - **Interactive Chat Interface**: A user-friendly chat experience (currently via Telegram) powered by `python-telegram-bot`.
 - **Robust Data Management**: Built on PostgreSQL with TimescaleDB for efficient handling of time-series data.
 - **Dockerized Deployment**: easy to deploy and scale using Docker and Docker Compose.
@@ -77,6 +78,11 @@ Before you begin, ensure you have the following requirements:
     # Google GenAI Configuration (for MODEL_TYPE=gen_ai)
     GEN_AI_API_KEY=your_google_api_key
     GEN_AI_MODEL_NAME=gemini-3-pro-preview
+
+    # Price tracker (optional, defaults shown)
+    PRICE_CHECK_INTERVAL_MINUTES=360
+    PRICE_MAX_FAILURES=5
+    PRICE_TRACK_LIMIT_PER_USER=20
 
     # System
     BACKEND_SYSTEM_PORT=8000

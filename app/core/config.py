@@ -37,4 +37,11 @@ class Settings(BaseSettings):
     GEN_AI_API_KEY: str = ""
     GEN_AI_MODEL_NAME: str = ""
 
+    # Price tracker
+    PRICE_CHECK_INTERVAL_MINUTES: int = 360  # how often each product is re-checked
+    PRICE_CHECK_BATCH_SIZE: int = 50  # max products checked per scheduler tick
+    PRICE_CHECK_CONCURRENCY: int = 3  # parallel page fetches during a check
+    PRICE_MAX_FAILURES: int = 5  # consecutive failed checks before a product is paused
+    PRICE_TRACK_LIMIT_PER_USER: int = 20
+
 settings = Settings()
