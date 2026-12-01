@@ -126,4 +126,46 @@ STD_TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "track_product",
+            "description": "Start tracking the price of an Amazon or Flipkart product. Use whenever the user shares a product link or asks to track/watch/monitor a product's price.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "The full product URL exactly as the user sent it.",
+                    }
+                },
+                "required": ["url"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "list_tracked_products",
+            "description": "List the products whose prices the user is tracking, with their latest prices and ids.",
+            "parameters": {"type": "object", "properties": {}, "required": []},
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "untrack_product",
+            "description": "Stop tracking the price of a product by its id (as shown in the tracked products list).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product_id": {
+                        "type": "string",
+                        "description": "Id or id prefix of the tracked product.",
+                    }
+                },
+                "required": ["product_id"],
+            },
+        },
+    },
 ]

@@ -9,6 +9,7 @@ CBPA (Chat Based Privet Assistant) is an intelligent, chat-first personal assist
 - **Natural Language Expense Logging**: Simply type "Spent $15 on lunch" and the assistant automatically categorizes and logs the transaction.
 - **General Q&A**: Ask normal questions and get intelligent answers powered by LLMs - CBPA can help with general knowledge, explanations, and conversations beyond just expense tracking.
 - **Multi-Currency Support**: Handle expenses in various currencies with ease. Set your default currency and log transactions in any other currency.
+- **Price Tracking**: Paste an Amazon or Flipkart product link (or use `/track <link>`) and the bot checks it periodically, messaging you whenever the price or stock status changes. Manage with `/tracked` and `/untrack <id>`.
 - **Interactive Chat Interface**: A user-friendly chat experience (currently via Telegram) powered by `python-telegram-bot`.
 - **Robust Data Management**: Built on PostgreSQL with TimescaleDB for efficient handling of time-series data.
 - **Dockerized Deployment**: easy to deploy and scale using Docker and Docker Compose.
@@ -31,6 +32,7 @@ CBPA is planned to grow beyond a Telegram-only, finance-focused bot into a gener
 - **AI/LLM**: Any LLM with OpenAPI-compatible API support (e.g., OpenAI, Google GenAI, Anthropic Claude, etc.)
 - **Package Manager**: [uv](https://github.com/astral-sh/uv)
 - **Containerization**: Docker, Docker Compose
+- **Scraping & Scheduling**: httpx, BeautifulSoup (lxml), python-telegram-bot JobQueue (APScheduler)
 
 ## 📋 Prerequisites
 
@@ -78,6 +80,11 @@ Before you begin, ensure you have the following requirements:
     GEN_AI_API_KEY=your_google_api_key
     GEN_AI_MODEL_NAME=gemini-3-pro-preview
 
+    # Price tracker (optional, defaults shown)
+    PRICE_CHECK_INTERVAL_MINUTES=360
+    PRICE_MAX_FAILURES=5
+    PRICE_TRACK_LIMIT_PER_USER=20
+
     # System
     BACKEND_SYSTEM_PORT=8000
     ```
@@ -124,7 +131,18 @@ Before you begin, ensure you have the following requirements:
     How do large language models work?
     What's the difference between AI and machine learning?
     ```
-6.  **View Help**:
+6.  **Track a product's price** by pasting an Amazon or Flipkart link:
+    ```text
+    https://www.amazon.in/dp/B0FC2W8WJM
+    /track https://www.flipkart.com/some-product/p/itm123?pid=ABC
+    ```
+    The bot replies with the current price and checks it every `PRICE_CHECK_INTERVAL_MINUTES` (default 6 hours), messaging you whenever the price or stock status changes. Manage tracked products with:
+    ```text
+    /tracked          # list tracked products and their ids
+    /untrack 1a2b3c4d # stop tracking a product
+    ```
+    Products that fail `PRICE_MAX_FAILURES` checks in a row (e.g. the store keeps showing a bot check) are paused, and you're notified; paste the link again to resume.
+7.  **View Help**:
     ```text
     /help
     ```

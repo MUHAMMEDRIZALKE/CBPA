@@ -4,13 +4,29 @@ from app.bot.controller.expense.transaction_controller import (
     TransactionController,
     TransactionType,
 )
+from app.bot.controller.price_tracker.price_tracker_controller import (
+    PriceTrackerController,
+)
 
 
 class FunctionRouter:
     @staticmethod
-    def call_function(parsed_call: Dict[str, Any], user_id: str) -> Any:
+    async def call_function(parsed_call: Dict[str, Any], user_id: str) -> Any:
         fn = parsed_call.get("function")
         args = parsed_call.get("arguments", {})
+
+        if fn == "track_product":
+            return await PriceTrackerController(user_id=user_id).track_product(
+                url=args.get("url"),
+            )
+
+        if fn == "list_tracked_products":
+            return PriceTrackerController(user_id=user_id).list_products()
+
+        if fn == "untrack_product":
+            return PriceTrackerController(user_id=user_id).untrack_product(
+                product_id=args.get("product_id"),
+            )
 
         controller = TransactionController(user_id=user_id)
 
